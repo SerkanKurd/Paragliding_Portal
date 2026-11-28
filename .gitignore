@@ -10,3 +10,5 @@ wheels/
 .idea/
 Thumbs.db
 docker-compose*
+# Sunucu compose dosyası repoda tutulur (gizli değer içermez; bkz. DEPLOY.md)
+!deploy/docker-compose.yml

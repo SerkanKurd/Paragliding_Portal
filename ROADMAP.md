@@ -60,6 +60,7 @@ Faz 0 → Faz 1 (CI) → Faz 2 → Faz 3 → Faz 4 → Faz 5
 | 3.2 | `.dockerignore`'da `.venv`, `.ruff_cache`, `.github` yok | Ekle |
 | 3.3 | Gereksiz/ölü kod: `cookiecutter` bağımlılığı, `pages/utilities/translate.py`, `main.py` | Kaldır |
 | 3.4 | nginx'te `server_tokens off` yok; statikler `no-cache` | Ekle; hash'li statiklere uzun cache |
+| 3.5 | Sunucu compose dosyası ve `nginx.conf` repoda değil, elle kopyalanıyor | `deploy/docker-compose.yml` + `DEPLOY.md`; CI'da compose kontrolü, Dependabot |
 
 ## Faz 4 – Kod kalitesi ve hatalar
 

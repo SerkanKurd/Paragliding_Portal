@@ -24,3 +24,5 @@ Thumbs.db
 staticfiles/
 db.sqlite3
 *.log
+deploy/
+*.md

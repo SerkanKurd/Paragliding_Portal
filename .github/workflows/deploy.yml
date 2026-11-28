@@ -46,12 +46,22 @@ jobs:
           DEBUG: "False"
           ALLOWED_HOSTS: example.com
 
-      - name: 🌐 nginx Config Kontrolü
-        # Sunucudakiyle aynı nginx sürümü; 'web' upstream'i test için localhost'a çözülür.
+      - name: 🧩 Sunucu Compose Dosyası Kontrolü
+        # Gerçek .env CI'da yok; boş bir .env ile yalnızca dosyanın geçerliliği denetlenir.
+        working-directory: deploy
         run: |
+          touch .env
+          TUNNEL_TOKEN=ci docker compose config -q
+
+      - name: 🌐 nginx Config Kontrolü
+        # nginx sürümü sunucu compose dosyasından okunur; 'web' upstream'i test için localhost'a çözülür.
+        run: |
+          NGINX_IMAGE=$(sed -n 's/^ *image: *\(nginx:[^ ]*\).*/\1/p' deploy/docker-compose.yml)
+          test -n "$NGINX_IMAGE"
+          echo "nginx imajı: $NGINX_IMAGE"
           docker run --rm --add-host web:127.0.0.1 \
             -v "$PWD/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
-            nginx:1.25-alpine nginx -t
+            "$NGINX_IMAGE" nginx -t
 
       - name: 🛡️ Bağımlılık Güvenlik Taraması (pip-audit)
         run: |
