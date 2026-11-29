@@ -19,6 +19,22 @@ jobs:
     name: Test, lint ve güvenlik kontrolleri
     runs-on: ubuntu-latest
 
+    # Testler canlıdaki gibi PostgreSQL ile çalışır. Geçici veritabanı; değerler gizli değildir.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: ci
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ci"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
       - name: 🚀 Kodları Çek (Checkout)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -37,6 +53,13 @@ jobs:
 
       - name: 🧪 Testler
         run: uv run python manage.py test
+        env:
+          TEST_DATABASE: postgres
+          DB_NAME: ci
+          DB_USER: ci
+          DB_PASSWORD: ci-only
+          DB_HOST: localhost
+          DB_PORT: "5432"
 
       - name: 🔒 Django Deploy Kontrolü
         run: |

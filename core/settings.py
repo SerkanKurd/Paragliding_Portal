@@ -186,7 +186,9 @@ WSGI_APPLICATION = "core.wsgi.application"
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
-if TESTING:
+# Testler varsayılan olarak SQLite kullanır. CI, canlıyla aynı veritabanını denemek için
+# TEST_DATABASE=postgres verir; yereldeki DB_* ayarlarıyla yanlışlıkla bağlanılmaz.
+if TESTING and os.environ.get("TEST_DATABASE") != "postgres":
     DATABASES = {
         "default": {
             "ENGINE": "django.db.backends.sqlite3",
@@ -204,6 +206,28 @@ else:
             "PORT": os.environ.get("DB_PORT"),
         }
     }
+
+
+# Loglama
+# Django'nun varsayılan ayarı DEBUG=False iken konsola yazmaz; 500 hatalarının ayrıntısı
+# kaybolur. Tüm loglar konsola (docker logs) gider.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "simple": {
+            "format": "{asctime} {levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {"class": "logging.StreamHandler", "formatter": "simple"},
+    },
+    "root": {"handlers": ["console"], "level": "INFO"},
+    "loggers": {
+        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+    },
+}
 
 
 # Password validation
