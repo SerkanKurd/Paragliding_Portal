@@ -44,24 +44,24 @@ class ParseTrackpointTests(SimpleTestCase):
 class GetDataTests(SimpleTestCase):
     def test_new_and_old_date_formats(self):
         for header in ("HFDTEDATE:050725,01", "HFDTE050725"):
-            df = getdata(igc(header, B1))
-            self.assertEqual(str(df["datetime"].iloc[0]), "2025-07-05 10:19:08")
+            rows = getdata(igc(header, B1))
+            self.assertEqual(str(rows[0]["datetime"]), "2025-07-05 10:19:08")
 
     def test_pilot_variants_and_missing_pilot(self):
-        self.assertEqual(getdata(igc("HFDTE050725", "HFPLTPILOTINCHARGE: Ayşe Yılmaz", B1))["pilot"].iloc[0], "Ayşe Yılmaz")
-        self.assertEqual(getdata(igc("HFDTE050725", "HFPLTPILOT:Ali", B1))["pilot"].iloc[0], "Ali")
-        self.assertEqual(getdata(igc("HFDTE050725", B1))["pilot"].iloc[0], "")
+        self.assertEqual(getdata(igc("HFDTE050725", "HFPLTPILOTINCHARGE: Ayşe Yılmaz", B1))[0]["pilot"], "Ayşe Yılmaz")
+        self.assertEqual(getdata(igc("HFDTE050725", "HFPLTPILOT:Ali", B1))[0]["pilot"], "Ali")
+        self.assertEqual(getdata(igc("HFDTE050725", B1))[0]["pilot"], "")
 
     def test_skips_broken_b_lines(self):
-        df = getdata(igc("HFDTE050725", B1, "B1019", "BXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", B2))
-        self.assertEqual(len(df), 2)
+        rows = getdata(igc("HFDTE050725", B1, "B1019", "BXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX", B2))
+        self.assertEqual(len(rows), 2)
 
     def test_duplicate_times_removed(self):
         self.assertEqual(len(getdata(igc("HFDTE050725", B1, B1, B2))), 2)
 
     def test_midnight_rollover(self):
-        df = getdata(igc("HFDTE050725", "B2359594001872N03219696EA0106801130", "B0000014001872N03219696EA0106801130"))
-        self.assertEqual(str(df["datetime"].iloc[1]), "2025-07-06 00:00:01")
+        rows = getdata(igc("HFDTE050725", "B2359594001872N03219696EA0106801130", "B0000014001872N03219696EA0106801130"))
+        self.assertEqual(str(rows[1]["datetime"]), "2025-07-06 00:00:01")
 
     def test_missing_date(self):
         with self.assertRaisesMessage(IGCParseError, "uçuş tarihi"):
