@@ -15,7 +15,12 @@ from django.views.generic import ListView
 from paragliding.models import Wing
 
 from . import models
-from .utilities.IGC_file_parse import convert_igc_to_excel, fligth_data_to_json, sample_fligth_data
+from .utilities.IGC_file_parse import (
+    IGCParseError,
+    convert_igc_to_excel,
+    fligth_data_to_json,
+    sample_fligth_data,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -92,19 +97,20 @@ def igc_converter_view(request):
                 as_attachment=True, filename=f"{base_name}.xlsx"
             )
             return response
-        except Exception:
-            logger.exception("IGC dosyası Excel'e dönüştürülemedi")
+        except Exception as exc:
+            if isinstance(exc, IGCParseError):
+                # Dosya içeriğiyle ilgili kendi mesajımız; kullanıcıya gösterilebilir.
+                logger.warning("IGC dosyası çözümlenemedi: %s", exc)
+                message = f"{exc} Lütfen geçerli bir IGC dosyası yükleyin."
+            else:
+                logger.exception("IGC dosyası Excel'e dönüştürülemedi")
+                message = "IGC dosyası işlenemedi. Lütfen geçerli bir IGC dosyası yükleyin."
             template = (
                 "partials/igc_converter_partial.html"
                 if request.htmx
                 else "includes/igc_converter.html"
             )
-            return render(
-                request,
-                template,
-                {"error": "IGC dosyası işlenemedi. Lütfen geçerli bir IGC dosyası yükleyin."},
-                status=400,
-            )
+            return render(request, template, {"error": message}, status=400)
 
     if request.htmx:
         return render(request, "partials/igc_converter_partial.html")
@@ -135,19 +141,19 @@ def flight_visualizer_view(request):
 
             try:
                 flight_data = fligth_data_to_json(igc_content)
-            except Exception:
-                logger.exception("IGC dosyası 3D görüntüleme için çözümlenemedi")
+            except Exception as exc:
+                if isinstance(exc, IGCParseError):
+                    logger.warning("IGC dosyası çözümlenemedi: %s", exc)
+                    message = f"{exc} Lütfen geçerli bir IGC dosyası yükleyin."
+                else:
+                    logger.exception("IGC dosyası 3D görüntüleme için çözümlenemedi")
+                    message = "IGC dosyası çözümlenemedi. Lütfen geçerli bir IGC dosyası yükleyin."
                 template = (
                     "partials/flight_3d_getfile_partial.html"
                     if request.htmx
                     else "includes/flight_3d_getfile.html"
                 )
-                return render(
-                    request,
-                    template,
-                    {"error": "IGC dosyası çözümlenemedi. Lütfen geçerli bir IGC dosyası yükleyin."},
-                    status=400,
-                )
+                return render(request, template, {"error": message}, status=400)
 
         if not flight_data:
             logger.error("Örnek IGC dosyası bulunamadı")

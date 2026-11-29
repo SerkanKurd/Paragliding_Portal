@@ -115,13 +115,26 @@ class PagesViewsTestCase(TestCase):
     def test_igc_parse_error_does_not_leak_exception(self):
         from django.core.files.uploadedfile import SimpleUploadedFile
         broken_file = SimpleUploadedFile("broken.igc", b"not an igc file", content_type="text/plain")
-        with self.assertLogs("pages.views", level="ERROR"):
+        with self.assertLogs("pages.views", level="WARNING"):
             response = self.client.post(reverse("igc_converter"), {"igc_file": broken_file})
         self.assertEqual(response.status_code, 400)
         content = response.content.decode("utf-8")
+        # Dosya içeriğinden kaynaklanan hatada anlaşılır mesaj, traceback yok
+        self.assertIn("uçuş tarihi", content)
+        self.assertNotIn("Traceback", content)
+
+    def test_igc_unexpected_error_shows_generic_message(self):
+        from unittest import mock
+
+        from django.core.files.uploadedfile import SimpleUploadedFile
+        igc = SimpleUploadedFile("x.igc", b"HFDTE050725\n", content_type="text/plain")
+        with mock.patch("pages.views.convert_igc_to_excel", side_effect=RuntimeError("gizli detay")):
+            with self.assertLogs("pages.views", level="ERROR"):
+                response = self.client.post(reverse("igc_converter"), {"igc_file": igc})
+        self.assertEqual(response.status_code, 400)
+        content = response.content.decode("utf-8")
         self.assertIn("IGC dosyası işlenemedi", content)
-        self.assertNotIn("IndexError", content)
-        self.assertNotIn("list index out of range", content)
+        self.assertNotIn("gizli detay", content)
 
     def test_browser_reload_disabled_when_not_debug(self):
         from django.conf import settings
