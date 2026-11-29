@@ -12,8 +12,8 @@ https://docs.djangoproject.com/en/6.0/ref/settings/
 
 import os
 import platform
-import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -250,11 +250,12 @@ STATIC_ROOT = os.path.join(BASE_DIR, "staticfiles")
 
 
 def get_version():
+    # Sürüm pyproject.toml'dan okunur (dış komut çalıştırmadan; imajda dosya mevcut).
     try:
-        version = subprocess.check_output(["uv", "version"]).decode("utf-8").strip().split(" ")[1]
-        return version
-    except Exception:
-        return "0.3.1"
+        with open(BASE_DIR / "pyproject.toml", "rb") as f:
+            return tomllib.load(f)["project"]["version"]
+    except (OSError, KeyError, tomllib.TOMLDecodeError):
+        return "Bilinmiyor"
 
 
 APP_VERSION = get_version()
