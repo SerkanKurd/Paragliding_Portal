@@ -1,3 +1,6 @@
+from importlib import import_module
+
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.utils import timezone
@@ -66,3 +69,28 @@ class ParaglidingModelsTestCase(TestCase):
         )
         self.assertIn("Serkan Kurd", str(flight))
         self.assertIn("Babadag", str(flight))
+
+
+class SwapInvertedWingLimitsTestCase(TestCase):
+    def run_migration(self):
+        migration = import_module("paragliding.migrations.0006_swap_inverted_wing_limits")
+        migration.swap_inverted_limits(apps, None)
+
+    def limits(self, wing):
+        wing.refresh_from_db()
+        return wing.weight_min, wing.weight_max
+
+    def test_inverted_limits_are_swapped_once(self):
+        wing = Wing.objects.create(name="UP K2 5 44", weight_min=240, weight_max=120)
+        self.run_migration()
+        self.assertEqual(self.limits(wing), (120, 240))
+        # Tekrar çalışırsa düzelmiş veriyi bozmamalı
+        self.run_migration()
+        self.assertEqual(self.limits(wing), (120, 240))
+
+    def test_correct_and_missing_limits_are_unchanged(self):
+        correct = Wing.objects.create(name="Chili 5", weight_min=85, weight_max=105)
+        missing = Wing.objects.create(name="Eksik", weight_min=None, weight_max=105)
+        self.run_migration()
+        self.assertEqual(self.limits(correct), (85, 105))
+        self.assertEqual(self.limits(missing), (None, 105))

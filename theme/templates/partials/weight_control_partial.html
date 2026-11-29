@@ -26,8 +26,7 @@
         data-min="{{ wing.weight_min }}"
         data-max="{{ wing.weight_max }}"
       >
-        {{ wing.manifacture }} - {{ wing.name }} ({{ wing.weight_min }}-{{
-        wing.weight_max }} kg)
+        {{ wing.manifacture }} - {{ wing.name }}
       </option>
       {% endfor %}
     </select>
@@ -194,9 +193,21 @@
 
     if (!pointer || !label) return;
 
-    if (range <= 0) {
+    const alertBox = document.getElementById("weightAlert");
+    const alertMsg = document.getElementById("alertMessage");
+
+    // Limitler eksik veya ters: sessiz kalma, hesaplanamadığını göster
+    if (minW <= 0 || range <= 0) {
       pointer.style.left = "0%";
-      label.innerText = "%0";
+      label.innerText = "—";
+      label.className = "badge badge-error badge-sm mt-2";
+      if (alertBox && alertMsg) {
+        alertBox.classList.remove("hidden");
+        const alertInner = alertBox.querySelector(".alert");
+        if (alertInner) alertInner.className = "alert alert-error shadow-lg";
+        alertMsg.innerText =
+          "⚠️ Hesaplanamadı: Bu kanadın kilo limitleri eksik veya hatalı. Üreticinin belirttiği limitleri kontrol et.";
+      }
       return;
     }
 
@@ -208,9 +219,6 @@
     label.innerText = "%" + Math.round(percentage);
 
     // Uyarı Sistemi
-    const alertBox = document.getElementById("weightAlert");
-    const alertMsg = document.getElementById("alertMessage");
-
     if (percentage > 100) {
       if (alertBox && alertMsg) {
         alertBox.classList.remove("hidden");

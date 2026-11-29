@@ -39,6 +39,18 @@ class PagesViewsTestCase(TestCase):
         self.assertEqual(response_htmx.status_code, 200)
         self.assertTemplateUsed(response_htmx, "partials/weight_control_partial.html")
 
+    def test_weight_control_renders_wing_without_raw_template_tags(self):
+        from paragliding.models import Wing
+
+        Wing.objects.create(
+            name="UP K2 5 44 (120 - 240 kg)", manifacture="UP", weight_min=120, weight_max=240
+        )
+        response = self.client.get(reverse("weight_control"))
+        self.assertContains(response, 'data-min="120"')
+        self.assertContains(response, 'data-max="240"')
+        self.assertNotContains(response, "{{")
+        self.assertNotContains(response, "wing.weight_max")
+
     def test_signup_view(self):
         response = self.client.get(reverse("signup"))
         self.assertEqual(response.status_code, 200)
