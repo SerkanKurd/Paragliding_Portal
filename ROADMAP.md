@@ -68,7 +68,7 @@ Faz 0 → Faz 1 (CI) → Faz 2 → Faz 3 → Faz 4 → Faz 5
 |---|------|-----------|
 | 4.1 | `weight_control/` URL'i iki kez tanımlı | Düzelt |
 | 4.2 | Menüde `/settings/` ve "Ayarlar" kırık linkler | Kaldır veya sayfa ekle |
-| 4.3 | `APP_VERSION` her açılışta `uv version` subprocess'i çalıştırıyor | `importlib.metadata.version()` |
+| 4.3 | `APP_VERSION` her açılışta `uv version` subprocess'i çalıştırıyor | `pyproject.toml`'dan `tomllib` ile oku (proje paket olarak kurulmadığı için `importlib.metadata` sürümü bulamıyor) |
 | 4.4 | IGC parser kırılgan (HFDTE/PILOT yoksa, kısa B satırları) | Sağlamlaştır + birim testleri |
 | 4.5 | Testler SQLite, prod PostgreSQL | CI'da Postgres service |
 | 4.6 | `LOGGING` yapılandırması yok | Konsol logging |

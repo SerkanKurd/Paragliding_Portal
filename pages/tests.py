@@ -157,3 +157,36 @@ class AdminUrlTestCase(TestCase):
     def test_admin_url_from_settings(self):
         from django.conf import settings
         self.assertEqual(reverse("admin:index"), f"/{settings.ADMIN_URL}")
+
+
+class Phase4CleanupTestCase(TestCase):
+    def test_url_names_are_unique(self):
+        from pages.urls import urlpatterns
+
+        names = [p.name for p in urlpatterns if getattr(p, "name", None)]
+        self.assertEqual(len(names), len(set(names)))
+        self.assertEqual(reverse("wing_list"), "/wings/")
+
+    def test_no_broken_settings_link(self):
+        response = self.client.get(reverse("home"))
+        self.assertNotContains(response, "/settings/")
+        self.assertNotContains(response, ">Ayarlar<")
+
+    def test_app_version_from_pyproject(self):
+        import tomllib
+
+        from django.conf import settings
+
+        with open(settings.BASE_DIR / "pyproject.toml", "rb") as f:
+            expected = tomllib.load(f)["project"]["version"]
+        self.assertEqual(settings.APP_VERSION, expected)
+        self.assertContains(self.client.get(reverse("home")), f"Version: {expected}")
+
+    def test_models_registered_in_admin(self):
+        from django.contrib import admin
+
+        from blog.models import Post
+        from paragliding.models import Harness, Reserve
+
+        for model in (Post, Harness, Reserve):
+            self.assertTrue(admin.site.is_registered(model), model.__name__)

@@ -26,7 +26,7 @@ def home(request):
         # "messages": ["deneme1", "deneme2", "deneme3"],
     }
 
-    if request.headers.get("HX-Request"):
+    if request.htmx:
         return render(request, "partials/main_partial.html", context)
 
     return render(request, "includes/main.html", context)
@@ -39,7 +39,7 @@ def vario_simulator_view(request):
         "max_lift": 5.0,
         "step": 0.1,
     }
-    if request.headers.get("HX-Request"):
+    if request.htmx:
         return render(request, "partials/vario_tool_partial.html", context)
     return render(request, "includes/vario_tool.html", context)
 
@@ -76,7 +76,7 @@ def igc_converter_view(request):
         if error:
             template = (
                 "partials/igc_converter_partial.html"
-                if request.headers.get("HX-Request")
+                if request.htmx
                 else "includes/igc_converter.html"
             )
             return render(request, template, {"error": error}, status=400)
@@ -96,7 +96,7 @@ def igc_converter_view(request):
             logger.exception("IGC dosyası Excel'e dönüştürülemedi")
             template = (
                 "partials/igc_converter_partial.html"
-                if request.headers.get("HX-Request")
+                if request.htmx
                 else "includes/igc_converter.html"
             )
             return render(
@@ -106,14 +106,14 @@ def igc_converter_view(request):
                 status=400,
             )
 
-    if request.headers.get("HX-Request"):
+    if request.htmx:
         return render(request, "partials/igc_converter_partial.html")
     return render(request, "includes/igc_converter.html")
 
 
 def weight_control_view(request):
     context = {"wings": Wing.objects.all()}
-    if request.headers.get("HX-Request"):
+    if request.htmx:
         return render(request, "partials/weight_control_partial.html", context)
     return render(request, "includes/weight_control.html", context)
 
@@ -128,7 +128,7 @@ def flight_visualizer_view(request):
             if error:
                 template = (
                     "partials/flight_3d_getfile_partial.html"
-                    if request.headers.get("HX-Request")
+                    if request.htmx
                     else "includes/flight_3d_getfile.html"
                 )
                 return render(request, template, {"error": error}, status=400)
@@ -139,7 +139,7 @@ def flight_visualizer_view(request):
                 logger.exception("IGC dosyası 3D görüntüleme için çözümlenemedi")
                 template = (
                     "partials/flight_3d_getfile_partial.html"
-                    if request.headers.get("HX-Request")
+                    if request.htmx
                     else "includes/flight_3d_getfile.html"
                 )
                 return render(
@@ -153,7 +153,7 @@ def flight_visualizer_view(request):
             logger.error("Örnek IGC dosyası bulunamadı")
             template = (
                 "partials/flight_3d_getfile_partial.html"
-                if request.headers.get("HX-Request")
+                if request.htmx
                 else "includes/flight_3d_getfile.html"
             )
             return render(
@@ -186,6 +186,6 @@ class WingListView(ListView):
 
 @login_required
 def profile_view(request):
-    if request.headers.get("HX-Request"):
+    if request.htmx:
         return render(request, "partials/profile_partial.html")
     return render(request, "includes/profile.html")
