@@ -176,6 +176,16 @@ jobs:
           if docker logs ci-web 2>&1 | grep -q "UYARI"; then docker logs ci-web; exit 1; fi
           docker logs ci-web 2>&1 | grep -E "Booting worker" | head -3
 
+          echo "== 2b) İmajdaki paketlerle IGC -> Excel dönüşümü ve saat dilimi verisi"
+          docker exec ci-web python -c "
+          import io, zipfile
+          from zoneinfo import ZoneInfo
+          from pages.utilities.IGC_file_parse import convert_igc_to_excel
+          ZoneInfo('UTC'); ZoneInfo('Europe/Istanbul')
+          data = convert_igc_to_excel(open('static/sample_igc_file.igc', encoding='utf-8').read())
+          assert zipfile.ZipFile(io.BytesIO(data)).testzip() is None
+          print('Excel:', len(data), 'bayt')"
+
           echo "== 3) Root'a ait eski volume: uyarı verip yine de açılmalı"
           docker volume create ci_old_static
           # Sunucudaki gibi: root'a ait ve eski tarihli dosyalar içeren volume
