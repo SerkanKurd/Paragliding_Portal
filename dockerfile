@@ -1,4 +1,4 @@
-FROM python:3.14-slim-trixie
+FROM python:3.15-slim-trixie
 
 # UV_COMPILE_BYTECODE: bağımlılıklar build sırasında derlenir, çalışırken .venv'e yazılmaz.
 # UV_NO_SYNC: çalışırken 'uv run' ortamı senkronlamaya (paket kurmaya) çalışmaz.
